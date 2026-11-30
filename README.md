@@ -45,3 +45,4 @@ Want to inspect the code, tweak physics, or build new levels?
 3. Open **Godot Engine** and click **Import**.
 4. Select the `project.godot` file inside the extracted folder and click **Import & Edit**.
 5. Press **`F5`** inside the editor to run the game.
+6. You can also get .exe file of game on the [Releases Page](https://github.com/syatharth753-rgb/pixelbounce2d/releases)
