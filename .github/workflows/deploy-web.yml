@@ -1,0 +1,158 @@
+name: Deploy Web (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_RELEASE_TAG: "4.7.2-stable"
+  GODOT_TEMPLATE_DIR_NAME: "4.7.2.stable"
+  GODOT_EDITOR_URL: "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+  GODOT_TEMPLATES_URL: "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz"
+  EXPORT_PRESET_NAME: "Web"
+  BUILD_DIR: "./build/web"
+
+jobs:
+  build:
+    name: Build Web Export (Single-Threaded)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Godot editor and Web export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/godot
+            ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATE_DIR_NAME }}
+          key: godot-${{ env.GODOT_RELEASE_TAG }}-web-linux-x86_64
+
+      - name: Download Godot editor and Web export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/godot"
+          mkdir -p "${HOME}/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}"
+
+          echo "Downloading Godot ${GODOT_RELEASE_TAG} Linux editor..."
+          curl -fsSL -o "${RUNNER_TEMP}/godot.zip" "${GODOT_EDITOR_URL}"
+          unzip -q "${RUNNER_TEMP}/godot.zip" -d "${RUNNER_TEMP}/godot"
+          rm -f "${RUNNER_TEMP}/godot.zip"
+          chmod +x "${RUNNER_TEMP}/godot/Godot_v${GODOT_RELEASE_TAG}_linux.x86_64"
+
+          echo "Downloading Godot ${GODOT_RELEASE_TAG} export templates..."
+          curl -fsSL -o "${RUNNER_TEMP}/templates.tpz" "${GODOT_TEMPLATES_URL}"
+          unzip -q "${RUNNER_TEMP}/templates.tpz" -d "${RUNNER_TEMP}/templates_extract"
+          rm -f "${RUNNER_TEMP}/templates.tpz"
+
+          # Keep only Web export templates to minimize cache size.
+          mv "${RUNNER_TEMP}/templates_extract/templates/web_"* \
+            "${HOME}/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
+          rm -rf "${RUNNER_TEMP}/templates_extract"
+
+          ls -lh "${HOME}/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}/"
+
+      - name: Generate sanitized single-threaded Web export preset
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f "export_presets.cfg" ]; then
+            echo "No tracked export_presets.cfg found; generating single-threaded Web preset for CI."
+            cat << 'EOF' > export_presets.cfg
+          [runnable_presets]
+
+          Web="Web"
+
+          [preset.0]
+
+          name="Web"
+          platform="Web"
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="./build/web/index.html"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+          script_export_mode=2
+
+          [preset.0.options]
+
+          custom_template/debug=""
+          custom_template/release=""
+          variant/extensions_support=false
+          variant/thread_support=false
+          vram_texture_compression/for_desktop=true
+          vram_texture_compression/for_mobile=true
+          html/export_icon=true
+          html/custom_html_shell=""
+          html/head_include=""
+          html/canvas_resize_policy=2
+          html/focus_canvas_on_start=true
+          html/experimental_virtual_keyboard=false
+          progressive_web_app/enabled=false
+          progressive_web_app/ensure_cross_origin_isolation_headers=false
+          EOF
+          else
+            echo "Using tracked export_presets.cfg from repository."
+          fi
+
+      - name: Export project to Web (HTML5)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${BUILD_DIR}"
+          GODOT_BIN="${RUNNER_TEMP}/godot/Godot_v${GODOT_RELEASE_TAG}_linux.x86_64"
+
+          # Switch renderer to gl_compatibility inside the CI runner only (tracked project.godot stays untouched).
+          sed -i 's/config\/features=PackedStringArray("4.7", "Mobile")/config\/features=PackedStringArray("4.7", "GL Compatibility")/' project.godot
+          sed -i 's/renderer\/rendering_method="mobile"/renderer\/rendering_method="gl_compatibility"/' project.godot
+          grep -E 'config/features|renderer/rendering_method' project.godot
+
+          # Import assets and warm up project cache before headless export.
+          "${GODOT_BIN}" --headless --path . --import --quit
+          "${GODOT_BIN}" --headless --path . --export-release "${EXPORT_PRESET_NAME}" "${BUILD_DIR}/index.html"
+
+          # Serve exported files verbatim on GitHub Pages.
+          touch "${BUILD_DIR}/.nojekyll"
+          ls -lh "${BUILD_DIR}"
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.BUILD_DIR }}
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy artifact to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
