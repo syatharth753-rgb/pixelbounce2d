@@ -2,7 +2,7 @@
 * text=auto
 
 # Lock text and Godot resource/config files to LF
-*.gd text eol=lf
+*.gd text eol=lf linguist-detectable=true linguist-language=GDScript
 *.tscn text eol=lf
 *.tres text eol=lf
 *.godot text eol=lf
