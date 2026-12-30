@@ -1,0 +1,221 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1_tc"]
+[ext_resource type="FontFile" uid="uid://d2ucrw72t8ax3" path="res://assets/fonts/Square-Black.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+bg_color = Color(0.08, 0.11, 0.18, 0.32)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 0.58)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_left"]
+radius = 52.8
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_right"]
+radius = 52.8
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jump"]
+radius = 66.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_restart"]
+radius = 30.8
+
+[node name="TouchControls" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_tc")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BottomLeft" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -132.0
+offset_right = 252.0
+offset_bottom = -36.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="LeftSlot" type="Control" parent="Root/BottomLeft"]
+layout_mode = 1
+anchors_preset = 0
+offset_right = 96.0
+offset_bottom = 96.0
+pivot_offset = Vector2(48, 48)
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Root/BottomLeft/LeftSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_normal")
+
+[node name="Icon" type="Polygon2D" parent="Root/BottomLeft/LeftSlot"]
+position = Vector2(48, 48)
+color = Color(1, 1, 1, 0.92)
+polygon = PackedVector2Array(-18, 0, 12, -18, 12, 18)
+
+[node name="TouchButton" type="TouchScreenButton" parent="Root/BottomLeft/LeftSlot"]
+position = Vector2(48, 48)
+shape = SubResource("CircleShape2D_left")
+passby_press = true
+action = "left"
+
+[node name="RightSlot" type="Control" parent="Root/BottomLeft"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 120.0
+offset_right = 216.0
+offset_bottom = 96.0
+pivot_offset = Vector2(48, 48)
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Root/BottomLeft/RightSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_normal")
+
+[node name="Icon" type="Polygon2D" parent="Root/BottomLeft/RightSlot"]
+position = Vector2(48, 48)
+color = Color(1, 1, 1, 0.92)
+polygon = PackedVector2Array(18, 0, -12, -18, -12, 18)
+
+[node name="TouchButton" type="TouchScreenButton" parent="Root/BottomLeft/RightSlot"]
+position = Vector2(48, 48)
+shape = SubResource("CircleShape2D_right")
+passby_press = true
+action = "right"
+
+[node name="BottomRight" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -152.0
+offset_right = -40.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="JumpSlot" type="Control" parent="Root/BottomRight"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(60, 60)
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Root/BottomRight/JumpSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_normal")
+
+[node name="Label" type="Label" parent="Root/BottomRight/JumpSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.45)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "JUMP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TouchButton" type="TouchScreenButton" parent="Root/BottomRight/JumpSlot"]
+position = Vector2(60, 60)
+shape = SubResource("CircleShape2D_jump")
+action = "jump"
+
+[node name="TopRight" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -84.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = 80.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="RestartSlot" type="Control" parent="Root/TopRight"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(28, 28)
+mouse_filter = 2
+
+[node name="Background" type="Panel" parent="Root/TopRight/RestartSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_normal")
+
+[node name="Label" type="Label" parent="Root/TopRight/RestartSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.45)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "R"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TouchButton" type="TouchScreenButton" parent="Root/TopRight/RestartSlot"]
+position = Vector2(28, 28)
+shape = SubResource("CircleShape2D_restart")
